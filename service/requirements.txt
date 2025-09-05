@@ -1,0 +1,8 @@
+flask
+requests
+prometheus-api-client
+kubernetes
+pandas
+python-dateutil
+# If using Loki queries via HTTP:
+# no special package required; use requests

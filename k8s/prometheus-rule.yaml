@@ -1,0 +1,37 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+name: ai-health-rules
+namespace: monitoring
+spec:
+groups:
+- name: ai-health.rules
+rules:
+- alert: PodCrashLooping
+expr: increase(kube_pod_container_status_restarts_total[10m]) > 3
+for: 2m
+labels:
+severity: page
+annotations:
+summary: "Pod is restarting frequently"
+description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has restarted more than 3 times in 10m."
+
+
+- alert: OOMKilled
+expr: increase(container_memory_failures_total[5m]) > 0
+for: 1m
+labels:
+severity: page
+annotations:
+summary: "Possible OOMKilled event"
+description: "Check pod {{ $labels.pod }} in namespace {{ $labels.namespace }} for OOMKilled."
+
+
+- alert: NodeNotReady
+expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+for: 1m
+labels:
+severity: page
+annotations:
+summary: "Node Not Ready"
+description: "Node {{ $labels.node }} not Ready."
